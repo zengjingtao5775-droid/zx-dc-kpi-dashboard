@@ -57,6 +57,7 @@ st.markdown(
     """
     <style>
       .stApp { background: #EFF8FD; color: #12324A; }
+      [data-testid="stMainBlockContainer"] { padding-inline: clamp(.75rem, 3vw, 5rem); }
       [data-testid="stSidebar"] { background: #005A9C; }
       [data-testid="stSidebar"] * { color: #F4FBFF; }
       [data-testid="stSidebar"] .stButton button,
@@ -75,6 +76,11 @@ st.markdown(
       [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] * {
         color: #164B68 !important;
       }
+      [data-testid="stSidebar"] [data-testid="stAlertContainer"] { background: #EAF7FF; }
+      [data-testid="stSidebar"] [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {
+        background: #E8F7EE;
+      }
+      [data-testid="stSidebar"] [data-testid="stAlertContainer"] * { color: #12324A; }
       [data-testid="stMetric"] {
         background: white; border: 1px solid #D6EAF5; border-radius: 14px;
         padding: 18px 20px; box-shadow: 0 5px 16px rgba(0,130,195,.07);
@@ -120,26 +126,48 @@ st.markdown(
       }
       .st-key-selected_kpi_module {
         width: 100% !important;
+        container: kpi-selector / inline-size;
       }
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] {
         display: block !important; width: 100% !important;
       }
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] {
         display: grid !important;
-        grid-template-columns: repeat(11, minmax(0, 1fr)) !important;
-        gap: 4px !important; width: 100% !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important; width: 100% !important;
         overflow: visible !important; padding-bottom: 3px !important;
       }
+      @container kpi-selector (min-width: 20rem) {
+        .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] {
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+      }
+      @container kpi-selector (min-width: 30rem) {
+        .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] {
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+      }
+      @container kpi-selector (min-width: 46rem) {
+        .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] {
+          grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        }
+      }
+      @container kpi-selector (min-width: 66rem) {
+        .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] {
+          grid-template-columns: repeat(11, minmax(0, 1fr)) !important;
+        }
+      }
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button {
-        width: 100% !important; min-height: 4.1rem !important;
-        padding: .66rem .35rem !important;
+        width: 100% !important; min-width: 0 !important;
+        height: auto !important; min-height: 4.1rem !important;
+        padding: .45rem .25rem !important;
         border-width: 2px !important; border-radius: 10px !important;
-        font-size: .82rem !important; font-weight: 700 !important;
-        justify-content: center !important;
+        font-weight: 700 !important; justify-content: center !important;
       }
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button p {
-        font-size: .75rem !important; line-height: 1.16 !important;
-        white-space: pre-line !important;
+        font-size: .77rem !important; line-height: 1.25 !important;
+        white-space: pre-line !important; overflow-wrap: normal !important;
+        word-break: normal !important;
       }
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(1),
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(2),
@@ -157,15 +185,23 @@ st.markdown(
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(n+8) {
         border-color: #54B435 !important; background: #EEF9EA !important; color: #1F7A3D !important;
       }
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(1)[kind="pillsActive"],
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(2)[kind="pillsActive"],
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(3)[kind="pillsActive"],
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(4)[kind="pillsActive"] { background: #F2994A !important; color: white !important; }
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(5)[kind="pillsActive"],
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(6)[kind="pillsActive"] { background: #7B61FF !important; color: white !important; }
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(7)[kind="pillsActive"] { background: #2EA8E5 !important; color: white !important; }
-      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:nth-child(n+8)[kind="pillsActive"] { background: #54B435 !important; color: white !important; }
-      .st-key-ui_language [data-testid="stButtonGroup"] { justify-content: flex-end; }
+      .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] button:is([aria-checked="true"], [kind="pillsActive"]) {
+        box-shadow: inset 0 0 0 2px currentColor;
+      }
+      .st-key-employee_rate_panels { container: employee-rate-panels / inline-size; }
+      .st-key-employee_rate_panels [data-testid="stHorizontalBlock"] {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+      .st-key-employee_rate_panels [data-testid="stColumn"] { width: 100%; min-width: 0; }
+      @container employee-rate-panels (max-width: 52rem) {
+        .st-key-employee_rate_panels [data-testid="stHorizontalBlock"] {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .st-key-ui_language [data-testid="stButtonGroup"] [role="radiogroup"] {
+        justify-content: flex-end; flex-wrap: nowrap;
+      }
       .st-key-ui_language button { min-width: 92px; font-weight: 700; }
       .section-note {
         background: #EAF7FF; border-left: 4px solid #0082C3; border-radius: 8px;
@@ -185,17 +221,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-language_space, language_col = st.columns([5, 1.35])
-with language_col:
-    language = st.segmented_control(
-        "Language / 语言",
-        options=["zh", "en"],
-        format_func=lambda value: "中文" if value == "zh" else "English",
-        default="zh",
-        key="ui_language",
-        label_visibility="collapsed",
-        width="stretch",
-    ) or "zh"
+language = st.segmented_control(
+    "Language / 语言",
+    options=["zh", "en"],
+    format_func=lambda value: "中文" if value == "zh" else "English",
+    default="zh",
+    key="ui_language",
+    label_visibility="collapsed",
+    width="stretch",
+) or "zh"
 
 IS_ZH = language == "zh"
 
@@ -609,7 +643,7 @@ def render_rate_module(
         markers=True,
         custom_data=["JobPlain", "Name", "DisplayKPI", "Target"],
         color_discrete_sequence=px.colors.qualitative.Safe,
-        title=f"{title} · {period_label}",
+        title=title,
         labels={
             "Value": tr("达成率", "Achievement Rate"),
             "MonthLabel": tr("月份", "Month"),
@@ -628,6 +662,11 @@ def render_rate_module(
             f"{tr('目标', 'Target')}：%{{customdata[3]:.0%}}<extra></extra>"
         ),
     )
+    for trace in fig.data:
+        label = trace.name.rsplit(" · ", 1)[0]
+        tp_component = re.match(r"^TP (BOM|PAP|TF)\b", label, flags=re.I)
+        trace.name = tp_component[0].upper() if tp_component else label
+    show_legend = len(fig.data) > 1
     fig.add_trace(
         go.Scatter(
             x=period_month_labels,
@@ -650,15 +689,23 @@ def render_rate_module(
         type="category",
         categoryorder="array",
         categoryarray=period_month_labels,
+        automargin=True,
     )
     min_value = float(module_data["Value"].min())
     max_value = float(module_data["Value"].max())
     fig.update_yaxes(
         tickformat=".0%",
         range=[0.0 if min_value < 0.5 else 0.5, max(1.04, max_value * 1.04)],
+        automargin=True,
+    )
+    format_axis(fig, 370).update_layout(
+        margin=dict(l=18, r=18, t=94 if show_legend else 58, b=45),
+        title=dict(x=0.035, xanchor="left", y=0.97, yanchor="top", font=dict(size=16)),
+        showlegend=show_legend,
+        legend=dict(orientation="h", x=0, xanchor="left", y=1.1, yanchor="bottom"),
     )
     st.plotly_chart(
-        format_axis(fig, 370),
+        fig,
         config={"displayModeBar": False},
     )
     render_unmet_reasons(module_data)
@@ -696,17 +743,19 @@ def render_employee_rate_modules(
         )
         return
 
-    columns = st.columns(2)
-    for index, name in enumerate(names):
-        with columns[index % 2]:
-            st.markdown(f"#### {name}")
-            render_rate_module(
-                rate_data[rate_data["Name"].eq(name)],
-                title,
-                latest_month,
-                period_label,
-                period_month_labels,
-            )
+    with st.container(key="employee_rate_panels"):
+        for start in range(0, len(names), 2):
+            columns = st.columns(2)
+            for column, name in zip(columns, names[start:start + 2]):
+                with column:
+                    st.markdown(f"#### {name}")
+                    render_rate_module(
+                        rate_data[rate_data["Name"].eq(name)],
+                        title,
+                        latest_month,
+                        period_label,
+                        period_month_labels,
+                    )
 
 
 with st.sidebar:
