@@ -662,11 +662,12 @@ def render_rate_module(
             f"{tr('目标', 'Target')}：%{{customdata[3]:.0%}}<extra></extra>"
         ),
     )
+    show_series_legend = len(fig.data) > 1
     for trace in fig.data:
         label = trace.name.rsplit(" · ", 1)[0]
         tp_component = re.match(r"^TP (BOM|PAP|TF)\b", label, flags=re.I)
         trace.name = tp_component[0].upper() if tp_component else label
-    show_legend = len(fig.data) > 1
+        trace.showlegend = show_series_legend
     fig.add_trace(
         go.Scatter(
             x=period_month_labels,
@@ -682,27 +683,38 @@ def render_rate_module(
             line_dash="dash",
             line_color=INK,
             opacity=0.55,
-            annotation_text=f"{tr('目标', 'Target')} {target:.0%}",
-            annotation_position="top left",
+            name=f"{tr('目标', 'Target')} {target:.0%}",
+            showlegend=True,
         )
+    # Keep the period endpoints visible, even when all 12 months cannot fit as labels.
+    tick_months = period_month_labels
+    if len(period_month_labels) > 5:
+        last_index = len(period_month_labels) - 1
+        tick_months = [period_month_labels[round(step * last_index / 3)] for step in range(4)]
     fig.update_xaxes(
         type="category",
         categoryorder="array",
         categoryarray=period_month_labels,
+        tickmode="array",
+        tickvals=tick_months,
+        tickangle=0,
+        tickfont=dict(size=11),
         automargin=True,
     )
     min_value = float(module_data["Value"].min())
     max_value = float(module_data["Value"].max())
+    lower_bound = -0.025 if min_value < 0.5 else 0.475
     fig.update_yaxes(
         tickformat=".0%",
-        range=[0.0 if min_value < 0.5 else 0.5, max(1.04, max_value * 1.04)],
+        range=[lower_bound, max(1.04, max_value * 1.04)],
         automargin=True,
     )
+    show_legend = show_series_legend or len(targets) > 0
     format_axis(fig, 370).update_layout(
-        margin=dict(l=18, r=18, t=94 if show_legend else 58, b=45),
+        margin=dict(l=28, r=34, t=108 if show_series_legend else 92 if show_legend else 58, b=45),
         title=dict(x=0.035, xanchor="left", y=0.97, yanchor="top", font=dict(size=16)),
         showlegend=show_legend,
-        legend=dict(orientation="h", x=0, xanchor="left", y=1.1, yanchor="bottom"),
+        legend=dict(orientation="h", x=0, xanchor="left", y=1.08, yanchor="bottom"),
     )
     st.plotly_chart(
         fig,
