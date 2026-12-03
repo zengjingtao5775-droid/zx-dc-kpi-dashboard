@@ -90,7 +90,11 @@ class DashboardTests(unittest.TestCase):
                 charts = app.get("plotly_chart")
                 self.assertEqual(len(charts), 1)
                 spec = json.loads(charts[0].proto.spec)
-                self.assertTrue(any(name in trace.get("name", "") for trace in spec["data"]))
+                self.assertTrue(any(
+                    values[1] == name
+                    for trace in spec["data"]
+                    for values in trace.get("customdata", [])
+                ))
                 self.assertTrue(all("lines" in trace["mode"] for trace in spec["data"]))
 
 
