@@ -134,7 +134,7 @@ st.markdown(
       .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 6px !important; width: 100% !important;
+        gap: 6px !important; width: 100% !important; max-width: none !important;
         overflow: visible !important; padding-bottom: 3px !important;
       }
       @container kpi-selector (min-width: 20rem) {
@@ -152,7 +152,7 @@ st.markdown(
           grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
         }
       }
-      @container kpi-selector (min-width: 66rem) {
+      @container kpi-selector (min-width: 65rem) {
         .st-key-selected_kpi_module [data-testid="stButtonGroup"] [role="radiogroup"] {
           grid-template-columns: repeat(11, minmax(0, 1fr)) !important;
         }
@@ -1131,6 +1131,7 @@ with tabs[0]:
         format_func=lambda value: module_button_labels[value],
         selection_mode="single",
         key="selected_kpi_module",
+        width="stretch",
     ) or module_options[0]
     selected_module_data = module_data_for(selected_module)
 
