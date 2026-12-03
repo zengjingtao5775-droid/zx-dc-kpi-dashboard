@@ -9,6 +9,8 @@ import pandas as pd
 
 REQUIRED_COLUMNS = ("Job", "Name", "KPI")
 NOT_APPLICABLE_TOKENS = {"NA", "N/A", "不适用"}
+UNMET_REASON_SHEET = "未达标原因"
+UNMET_REASON_HEADERS = ("岗位", "员工", "KPI", "月份", "原因")
 
 
 def _text(value: object) -> str:
@@ -85,6 +87,32 @@ def target_for_kpi(kpi: str, metric_type: str) -> float | None:
     if any(token in key for token in ("pap", "tf", "样品一次", "rft")):
         return 0.95
     return 0.95
+
+
+def _reason_key(job: str, name: str, kpi: str, month: pd.Timestamp) -> tuple:
+    return tuple(" ".join(value.split()).casefold() for value in (job, name, kpi)) + (month,)
+
+
+def _read_unmet_reasons(excel: pd.ExcelFile) -> dict[tuple, str]:
+    if UNMET_REASON_SHEET not in excel.sheet_names:
+        return {}
+    sheet = excel.parse(UNMET_REASON_SHEET, keep_default_na=False)
+    sheet.columns = [_text(column) for column in sheet.columns]
+    if not set(UNMET_REASON_HEADERS).issubset(sheet.columns):
+        return {}
+
+    reasons: dict[tuple, list[str]] = {}
+    for job, name, kpi, month_value, reason in sheet[list(UNMET_REASON_HEADERS)].itertuples(
+        index=False, name=None
+    ):
+        job, name, kpi, reason = map(_text, (job, name, kpi, reason))
+        month = parse_month_header(month_value)
+        if not all((job, name, kpi, reason)) or month is None or _is_not_applicable(reason):
+            continue
+        texts = reasons.setdefault(_reason_key(job, name, kpi, month), [])
+        if reason not in texts:
+            texts.append(reason)
+    return {key: "\n".join(texts) for key, texts in reasons.items()}
 
 
 def load_kpi_data(
@@ -235,6 +263,16 @@ def load_kpi_data(
         ),
         axis=1,
     )
+
+    unmet_reasons = _read_unmet_reasons(excel)
+    melted["UnmetReason"] = ""
+    below_target = rate_mask & melted["Value"].lt(melted["Target"])
+    melted.loc[below_target, "UnmetReason"] = [
+        unmet_reasons.get(_reason_key(job, name, kpi, month), "")
+        for job, name, kpi, month in melted.loc[
+            below_target, ["Job", "Name", "KPI", "Month"]
+        ].itertuples(index=False, name=None)
+    ]
 
     duplicate_count = int(
         melted.duplicated(["Job", "Name", "KPI", "Month"], keep=False).sum()

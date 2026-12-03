@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from html import escape
 from io import BytesIO
 from pathlib import Path
 import re
@@ -35,7 +36,7 @@ BLUE = DECATHLON_BLUE
 DESIGNER_BLUE = "#2EA8E5"
 INK = "#12324A"
 MUTED = "#5E7482"
-DATA_SCHEMA_VERSION = 8
+DATA_SCHEMA_VERSION = 9
 
 ROLE_STYLE = {
     "IE": {"zh": "工程", "en": "IE", "color": PINK},
@@ -503,6 +504,32 @@ def build_attention_table(latest: pd.DataFrame) -> pd.DataFrame:
     return display
 
 
+def render_unmet_reasons(module_data: pd.DataFrame) -> None:
+    below = module_data.loc[module_data["Value"].lt(module_data["Target"])].sort_values(
+        ["Month", "DisplayKPI"], ascending=[False, True]
+    )
+    with st.container(border=True):
+        st.markdown(f"##### {tr('未达标原因', 'Reasons for Missing Target')}")
+        if below.empty:
+            st.caption(tr("所选周期内没有未达标记录。", "No results below target in the selected period."))
+            return
+        entries = []
+        for row in below.itertuples(index=False):
+            reason = row.UnmetReason or tr("原因未填写", "Reason not recorded")
+            values = f"{tr('实际', 'Actual')} {row.Value:.1%} · {tr('目标', 'Target')} {row.Target:.0%}"
+            entries.append(
+                '<li style="padding:8px 0;border-top:1px solid #d6eaf5;overflow-wrap:anywhere">'
+                f'<strong>{row.Month:%Y/%m} · {escape(row.DisplayKPI)}</strong><br>'
+                f'<small>{escape(values)}</small>'
+                f'<div style="white-space:pre-wrap">{escape(reason)}</div></li>'
+            )
+        st.markdown(
+            '<ul style="list-style:none;padding:0;margin:0;max-height:22rem;overflow:auto">'
+            + "".join(entries) + "</ul>",
+            unsafe_allow_html=True,
+        )
+
+
 def render_rate_module(
     module_data: pd.DataFrame,
     title: str,
@@ -634,6 +661,7 @@ def render_rate_module(
         format_axis(fig, 370),
         config={"displayModeBar": False},
     )
+    render_unmet_reasons(module_data)
 
 
 def render_employee_rate_modules(
